@@ -11,13 +11,13 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <!-- Üst Başlık, Dil Butonu ve Durum Rozeti -->
+        <!-- Üst Bar -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:layout_marginBottom="24dp">
+            android:layout_marginBottom="20dp">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -35,22 +35,21 @@
                     android:fontFamily="monospace" />
 
                 <TextView
-                    android:id="@+id/tvSubtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="by 0xNullPacket • Rootless Engine"
                     android:textColor="#FF6F00"
-                    android:textSize="12sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
 
-            <Button
+            <TextView
                 android:id="@+id/btnLang"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="8dp"
                 android:layout_marginEnd="8dp"
-                android:backgroundTint="#18181B"
-                android:minWidth="0dp"
-                android:paddingHorizontal="12dp"
                 android:text="EN"
                 android:textColor="#FF6F00"
                 android:textSize="12sp"
@@ -61,7 +60,7 @@
                 android:id="@+id/tvStatusBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="#18181B"
+                android:background="@drawable/bg_card"
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="8dp"
                 android:text="● PASİF"
@@ -70,24 +69,25 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Ana Güç Butonu Kartı -->
+        <!-- Ana Kontrol Kartı (Tam Yuvarlak Güç Butonu) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#111114"
+            android:background="@drawable/bg_card"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingVertical="36dp"
             android:paddingHorizontal="20dp"
             android:layout_marginBottom="16dp">
 
-            <Button
+            <TextView
                 android:id="@+id/btnToggle"
-                android:layout_width="170dp"
-                android:layout_height="170dp"
-                android:backgroundTint="#FF6F00"
+                android:layout_width="164dp"
+                android:layout_height="164dp"
+                android:background="@drawable/bg_power_off"
+                android:gravity="center"
                 android:text="BAŞLAT"
-                android:textColor="#09090B"
+                android:textColor="#FF6F00"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:fontFamily="monospace" />
@@ -96,13 +96,13 @@
                 android:id="@+id/tvStatusText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="20dp"
                 android:text="Bağlantı hazır. Başlatmak için dokunun."
                 android:textColor="#D4D4D8"
                 android:textSize="13sp" />
         </LinearLayout>
 
-        <!-- Bilgi Kartları -->
+        <!-- İstatistik Kartları -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -113,9 +113,9 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="#111114"
+                android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="14dp"
+                android:padding="16dp"
                 android:layout_marginEnd="6dp">
 
                 <TextView
@@ -128,7 +128,6 @@
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tvProxyInfo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -142,9 +141,9 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="#111114"
+                android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="14dp"
+                android:padding="16dp"
                 android:layout_marginStart="6dp">
 
                 <TextView
@@ -157,7 +156,6 @@
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tvEngineInfo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -168,13 +166,13 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Canlı Log / Konsol Alanı -->
+        <!-- Canlı Sistem Günlüğü -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#0D0D0F"
+            android:background="@drawable/bg_card"
             android:orientation="vertical"
-            android:padding="14dp">
+            android:padding="16dp">
 
             <TextView
                 android:id="@+id/tvLogTitle"
@@ -185,18 +183,18 @@
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:fontFamily="monospace"
-                android:layout_marginBottom="6dp" />
+                android:layout_marginBottom="8dp" />
 
             <TextView
                 android:id="@+id/tvLog"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="110dp"
+                android:minHeight="130dp"
                 android:text="[INIT] OpenDPI Engine v1.0 hazır\n[INFO] Yerel proxy: 127.0.0.1:10808\n[WAIT] Kullanıcı işlemi bekleniyor..."
                 android:textColor="#A1A1AA"
                 android:textSize="11sp"
                 android:fontFamily="monospace"
-                android:lineSpacingExtra="3dp" />
+                android:lineSpacingExtra="4dp" />
         </LinearLayout>
 
     </LinearLayout>
