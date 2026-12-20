@@ -1,4 +1,4 @@
-package com.nullpacket.opendpi;
+package com.opendpi.android;
 
 import android.app.Activity;
 import android.content.Intent;
