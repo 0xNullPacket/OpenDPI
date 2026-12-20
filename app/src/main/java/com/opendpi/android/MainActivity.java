@@ -72,7 +72,9 @@ public class MainActivity extends Activity {
                     onActivityResult(VPN_REQ, RESULT_OK, null);
                 }
             } else {
-                stopService(new Intent(this, DpiVpnService.class));
+                Intent stopIntent = new Intent(this, DpiVpnService.class);
+                stopIntent.setAction(DpiVpnService.ACTION_STOP);
+                startService(stopIntent);
                 isRunning = false;
                 updateUi();
             }
@@ -103,7 +105,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == VPN_REQ && resultCode == RESULT_OK) {
-            startService(new Intent(this, DpiVpnService.class));
+            Intent startIntent = new Intent(this, DpiVpnService.class);
+            startIntent.setAction(DpiVpnService.ACTION_START);
+            startService(startIntent);
             isRunning = true;
             updateUi();
         }
