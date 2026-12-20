@@ -35,21 +35,14 @@ public class DpiVpnService extends VpnService {
     private void setupVpnInterface() {
         try {
             Builder builder = new Builder();
-            builder.setSession("OpenDPI")
+            builder.setSession("OpenDPI - Th3K1ngs Project")
                    .setMtu(1500)
-                   .addAddress("10.0.0.2", 32)
-                   .addDnsServer("1.1.1.1")
-                   .addDnsServer("8.8.8.8");
+                   .addAddress("10.0.0.2", 32);
 
-            // Kendi uygulamamızın trafiğini tünele sokma (sonsuz döngü ve internet kesilmesini önler)
             try {
                 builder.addDisallowedApplication(getPackageName());
             } catch (Exception ignored) {
             }
-
-            // İstersen sadece Discord ve Roblox'u tünele al (diğer her şey normal hızda çalışır)
-            // builder.addAllowedApplication("com.discord");
-            // builder.addAllowedApplication("com.roblox.client");
 
             vpnInterface = builder.establish();
         } catch (Exception e) {
@@ -84,7 +77,6 @@ public class DpiVpnService extends VpnService {
             String host = null;
             int port = 443;
 
-            // Basit HTTP CONNECT veya Host başlığı ayrıştırma
             if (header.startsWith("CONNECT ")) {
                 String target = header.split(" ")[1];
                 String[] parts = target.split(":");
@@ -92,7 +84,7 @@ public class DpiVpnService extends VpnService {
                 port = parts.length > 1 ? Integer.parseInt(parts[1]) : 443;
 
                 Socket remote = new Socket();
-                protect(remote); // VPN tünelini bypass edip doğrudan internete çıkarır
+                protect(remote);
                 remote.connect(new InetSocketAddress(host, port), 5000);
 
                 out.write("HTTP/1.1 200 Connection Established\r\n\r\n".getBytes());
@@ -144,7 +136,6 @@ public class DpiVpnService extends VpnService {
             boolean firstPacket = true;
             while ((n = in.read(buf)) != -1) {
                 if (inspectTls && firstPacket && PacketSplitter.isTlsClientHello(buf, n)) {
-                    // TLS Client Hello paketini SNI okunamayacak şekilde ilk 2 bayttan böl
                     PacketSplitter.sendFragmented(out, buf, n, 2);
                     firstPacket = false;
                 } else {
