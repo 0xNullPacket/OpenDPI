@@ -1,129 +1,158 @@
-package com.opendpi.android;
+package com.nullpacket.opendpi;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.net.VpnService;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
 
-    private static final int VPN_REQ = 1001;
+    private static final int VPN_REQUEST_CODE = 1001;
+    public static final String ACTION_STOP = "com.nullpacket.opendpi.STOP";
+    private static final String PREFS_NAME = "opendpi_prefs";
+    private static final String KEY_LANG = "lang";
+
+    private Button btnToggle;
+    private Button btnLang;
+    private TextView tvStatusBadge;
+    private TextView tvStatusText;
+    private TextView tvProxyLabel;
+    private TextView tvEngineLabel;
+    private TextView tvLogTitle;
+    private TextView tvLog;
+
     private boolean isRunning = false;
-    private Button toggleBtn;
-    private TextView statusTxt;
-    private boolean isTr;
+    private String currentLang = "tr";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        isTr = Locale.getDefault().getLanguage().equals("tr");
+        setContentView(R.layout.activity_main);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER);
-        root.setBackgroundColor(Color.parseColor("#0D0D0F"));
-        root.setPadding(64, 64, 64, 64);
+        btnToggle = findViewById(R.id.btnToggle);
+        btnLang = findViewById(R.id.btnLang);
+        tvStatusBadge = findViewById(R.id.tvStatusBadge);
+        tvStatusText = findViewById(R.id.tvStatusText);
+        tvProxyLabel = findViewById(R.id.tvProxyLabel);
+        tvEngineLabel = findViewById(R.id.tvEngineLabel);
+        tvLogTitle = findViewById(R.id.tvLogTitle);
+        tvLog = findViewById(R.id.tvLog);
 
-        TextView titleTxt = new TextView(this);
-        titleTxt.setText("OpenDPI");
-        titleTxt.setTextColor(Color.WHITE);
-        titleTxt.setTextSize(36);
-        titleTxt.setTypeface(null, Typeface.BOLD);
-        titleTxt.setGravity(Gravity.CENTER);
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        currentLang = prefs.getString(KEY_LANG, "tr");
+        applyLanguage();
 
-        TextView brandTxt = new TextView(this);
-        brandTxt.setText("by Th3K1ngs Project");
-        brandTxt.setTextColor(Color.parseColor("#FF6F00"));
-        brandTxt.setTextSize(15);
-        brandTxt.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        brandTxt.setGravity(Gravity.CENTER);
-        brandTxt.setPadding(0, 8, 0, 72);
-
-        statusTxt = new TextView(this);
-        statusTxt.setText(isTr ? "● Bağlı değil" : "● Disconnected");
-        statusTxt.setTextColor(Color.parseColor("#9E9E9E"));
-        statusTxt.setTextSize(18);
-        statusTxt.setTypeface(null, Typeface.BOLD);
-        statusTxt.setGravity(Gravity.CENTER);
-        statusTxt.setPadding(0, 0, 0, 48);
-
-        toggleBtn = new Button(this);
-        toggleBtn.setText(isTr ? "BAŞLAT" : "START");
-        toggleBtn.setTextColor(Color.WHITE);
-        toggleBtn.setTextSize(16);
-        toggleBtn.setTypeface(null, Typeface.BOLD);
-        toggleBtn.setPadding(112, 42, 112, 42);
-        toggleBtn.setBackground(createButtonBg("#FF6F00"));
-
-        toggleBtn.setOnClickListener(v -> {
-            if (!isRunning) {
-                Intent intent = VpnService.prepare(this);
-                if (intent != null) {
-                    startActivityForResult(intent, VPN_REQ);
-                } else {
-                    onActivityResult(VPN_REQ, RESULT_OK, null);
-                }
-            } else {
-                Intent stopIntent = new Intent(this, DpiVpnService.class);
-                stopIntent.setAction(DpiVpnService.ACTION_STOP);
-                startService(stopIntent);
-                isRunning = false;
-                updateUi();
-            }
+        btnLang.setOnClickListener(v -> {
+            currentLang = currentLang.equals("tr") ? "en" : "tr";
+            prefs.edit().putString(KEY_LANG, currentLang).apply();
+            applyLanguage();
+            appendLog(isTr()
+                    ? "[LANG] Dil Türkçe olarak ayarlandı"
+                    : "[LANG] Language switched to English");
         });
 
-        TextView footerTxt = new TextView(this);
-        footerTxt.setText("Open Source • Rootless • Local Proxy\nTh3K1ngs Project");
-        footerTxt.setTextColor(Color.parseColor("#555555"));
-        footerTxt.setTextSize(12);
-        footerTxt.setGravity(Gravity.CENTER);
-        footerTxt.setPadding(0, 96, 0, 0);
-
-        root.addView(titleTxt);
-        root.addView(brandTxt);
-        root.addView(statusTxt);
-        root.addView(toggleBtn);
-        root.addView(footerTxt);
-        setContentView(root);
+        btnToggle.setOnClickListener(v -> {
+            if (!isRunning) {
+                startVpnFlow();
+            } else {
+                stopVpnService();
+            }
+        });
     }
 
-    private GradientDrawable createButtonBg(String hexColor) {
-        GradientDrawable gd = new GradientDrawable();
-        gd.setColor(Color.parseColor(hexColor));
-        gd.setCornerRadius(28f);
-        return gd;
+    private boolean isTr() {
+        return "tr".equals(currentLang);
+    }
+
+    private void applyLanguage() {
+        if (isTr()) {
+            btnLang.setText("EN");
+            tvProxyLabel.setText("YEREL PROXY");
+            tvEngineLabel.setText("BYPASS MOTORU");
+            tvLogTitle.setText("> SİSTEM GÜNLÜĞÜ");
+        } else {
+            btnLang.setText("TR");
+            tvProxyLabel.setText("LOCAL PROXY");
+            tvEngineLabel.setText("BYPASS ENGINE");
+            tvLogTitle.setText("> SYSTEM LOG");
+        }
+        updateUiState(isRunning);
+    }
+
+    private void startVpnFlow() {
+        Intent intent = VpnService.prepare(this);
+        if (intent != null) {
+            appendLog(isTr()
+                    ? "[AUTH] VPN izni isteniyor..."
+                    : "[AUTH] Requesting VPN permission...");
+            startActivityForResult(intent, VPN_REQUEST_CODE);
+        } else {
+            onActivityResult(VPN_REQUEST_CODE, RESULT_OK, null);
+        }
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (requestCode == VPN_REQ && resultCode == RESULT_OK) {
-            Intent startIntent = new Intent(this, DpiVpnService.class);
-            startIntent.setAction(DpiVpnService.ACTION_START);
-            startService(startIntent);
-            isRunning = true;
-            updateUi();
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == VPN_REQUEST_CODE && resultCode == RESULT_OK) {
+            Intent serviceIntent = new Intent(this, DpiVpnService.class);
+            startService(serviceIntent);
+            updateUiState(true);
+            appendLog(isTr()
+                    ? "[OK] DpiVpnService başlatıldı (127.0.0.1:10808)"
+                    : "[OK] DpiVpnService started on 127.0.0.1:10808");
+            appendLog(isTr()
+                    ? "[ENGINE] TLS Client Hello SNI parçalama aktif"
+                    : "[ENGINE] TLS Client Hello SNI fragmentation active");
+        } else if (requestCode == VPN_REQUEST_CODE) {
+            appendLog(isTr()
+                    ? "[WARN] VPN izni reddedildi"
+                    : "[WARN] VPN permission denied by user");
         }
     }
 
-    private void updateUi() {
-        if (isRunning) {
-            statusTxt.setText(isTr ? "● DPI Koruması Aktif" : "● DPI Bypass Active");
-            statusTxt.setTextColor(Color.parseColor("#4CAF50"));
-            toggleBtn.setText(isTr ? "DURDUR" : "STOP");
-            toggleBtn.setBackground(createButtonBg("#D32F2F"));
+    private void stopVpnService() {
+        Intent stopIntent = new Intent(this, DpiVpnService.class);
+        stopIntent.setAction(ACTION_STOP);
+        startService(stopIntent);
+        updateUiState(false);
+        appendLog(isTr()
+                ? "[STOP] VPN arayüzü temiz şekilde kapatıldı"
+                : "[STOP] VPN interface closed cleanly");
+    }
+
+    private void updateUiState(boolean active) {
+        isRunning = active;
+        if (active) {
+            btnToggle.setText(isTr() ? "DURDUR" : "STOP");
+            btnToggle.setBackgroundColor(Color.parseColor("#27272A"));
+            btnToggle.setTextColor(Color.parseColor("#FF6F00"));
+            tvStatusBadge.setText(isTr() ? "● AKTİF" : "● ACTIVE");
+            tvStatusBadge.setTextColor(Color.parseColor("#00E676"));
+            tvStatusText.setText(isTr()
+                    ? "DPI Bypass çalışıyor • Trafik parçalanıyor"
+                    : "DPI Bypass running • Fragmenting traffic");
         } else {
-            statusTxt.setText(isTr ? "● Bağlı değil" : "● Disconnected");
-            statusTxt.setTextColor(Color.parseColor("#9E9E9E"));
-            toggleBtn.setText(isTr ? "BAŞLAT" : "START");
-            toggleBtn.setBackground(createButtonBg("#FF6F00"));
+            btnToggle.setText(isTr() ? "BAŞLAT" : "START");
+            btnToggle.setBackgroundColor(Color.parseColor("#FF6F00"));
+            btnToggle.setTextColor(Color.parseColor("#09090B"));
+            tvStatusBadge.setText(isTr() ? "● PASİF" : "● IDLE");
+            tvStatusBadge.setTextColor(Color.parseColor("#A1A1AA"));
+            tvStatusText.setText(isTr()
+                    ? "Bağlantı hazır. Başlatmak için dokunun."
+                    : "Ready to connect. Tap to start.");
         }
+    }
+
+    private void appendLog(String message) {
+        String time = new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date());
+        tvLog.append("\n[" + time + "] " + message);
     }
 }

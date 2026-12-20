@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Dış Kalkan -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF6F00"
+        android:strokeWidth="4.5"
+        android:strokeLineJoin="round"
+        android:pathData="M54,22L78,32V52C78,67.5 67.8,80.6 54,86C40.2,80.6 30,67.5 30,52V32L54,22Z" />
+    <!-- Parçalanmış Paket Çizgileri (DPI Fragmentation) -->
+    <path
+        android:fillColor="#FF6F00"
+        android:pathData="M42,46h10v6h-10zM56,46h10v6h-10zM42,56h15v6h-15zM61,56h5v6h-5z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,38h12v4h-12z" />
+</vector>
