@@ -6,7 +6,6 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.VpnService;
 import android.os.Bundle;
-import android.widget.Button;
 import android.widget.TextView;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -15,12 +14,12 @@ import java.util.Locale;
 public class MainActivity extends Activity {
 
     private static final int VPN_REQUEST_CODE = 1001;
-    public static final String ACTION_STOP = "com.nullpacket.opendpi.STOP";
+    public static final String ACTION_STOP = "com.opendpi.android.STOP";
     private static final String PREFS_NAME = "opendpi_prefs";
     private static final String KEY_LANG = "lang";
 
-    private Button btnToggle;
-    private Button btnLang;
+    private TextView btnToggle;
+    private TextView btnLang;
     private TextView tvStatusBadge;
     private TextView tvStatusText;
     private TextView tvProxyLabel;
@@ -122,18 +121,19 @@ public class MainActivity extends Activity {
         Intent stopIntent = new Intent(this, DpiVpnService.class);
         stopIntent.setAction(ACTION_STOP);
         startService(stopIntent);
+        stopService(new Intent(this, DpiVpnService.class));
         updateUiState(false);
         appendLog(isTr()
-                ? "[STOP] VPN arayüzü temiz şekilde kapatıldı"
-                : "[STOP] VPN interface closed cleanly");
+                ? "[STOP] VPN arayüzü ve bildirim kapatıldı"
+                : "[STOP] VPN interface and notification closed");
     }
 
     private void updateUiState(boolean active) {
         isRunning = active;
         if (active) {
             btnToggle.setText(isTr() ? "DURDUR" : "STOP");
-            btnToggle.setBackgroundColor(Color.parseColor("#27272A"));
-            btnToggle.setTextColor(Color.parseColor("#FF6F00"));
+            btnToggle.setBackgroundResource(R.drawable.bg_power_on);
+            btnToggle.setTextColor(Color.parseColor("#09090B"));
             tvStatusBadge.setText(isTr() ? "● AKTİF" : "● ACTIVE");
             tvStatusBadge.setTextColor(Color.parseColor("#00E676"));
             tvStatusText.setText(isTr()
@@ -141,8 +141,8 @@ public class MainActivity extends Activity {
                     : "DPI Bypass running • Fragmenting traffic");
         } else {
             btnToggle.setText(isTr() ? "BAŞLAT" : "START");
-            btnToggle.setBackgroundColor(Color.parseColor("#FF6F00"));
-            btnToggle.setTextColor(Color.parseColor("#09090B"));
+            btnToggle.setBackgroundResource(R.drawable.bg_power_off);
+            btnToggle.setTextColor(Color.parseColor("#FF6F00"));
             tvStatusBadge.setText(isTr() ? "● PASİF" : "● IDLE");
             tvStatusBadge.setTextColor(Color.parseColor("#A1A1AA"));
             tvStatusText.setText(isTr()
